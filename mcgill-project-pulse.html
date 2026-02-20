@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McGill eCommerce — Project Pulse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0D1B2A;
+    --navy2:   #152336;
+    --blue:    #1A4E8C;
+    --sky:     #2E7FC1;
+    --gold:    #C9922A;
+    --gold2:   #F0B842;
+    --cream:   #F5F0E8;
+    --white:   #FDFCFA;
+    --gray:    #8A9BB0;
+    --lgray:   #D4DCE8;
+    --green:   #2A7C5F;
+    --red:     #B03A2E;
+    --amber:   #C97A1A;
+
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body:    'DM Sans', system-ui, sans-serif;
+    --font-mono:    'DM Mono', monospace;
+  }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ─────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── LAYOUT ────────────────────────────────────────────────── */
+  .wrapper { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── HEADER ────────────────────────────────────────────────── */
+  header {
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header-left .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .header-left h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--white);
+  }
+
+  .header-left h1 em {
+    font-style: italic;
+    color: var(--gold2);
+  }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgba(42,124,95,0.4);
+    border-radius: 2px;
+    margin-bottom: 0.6rem;
+  }
+
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+
+  .last-updated {
+    font-size: 0.75rem;
+    color: var(--gray);
+    font-family: var(--font-mono);
+  }
+
+  /* ── TICKER ────────────────────────────────────────────────── */
+  .ticker-wrap {
+    background: rgba(201,146,42,0.12);
+    border-top: 1px solid rgba(201,146,42,0.25);
+    border-bottom: 1px solid rgba(201,146,42,0.25);
+    padding: 0.55rem 0;
+    overflow: hidden;
+    margin: 0 -2rem;
+    animation: fadeIn 0.8s 0.3s ease both;
+  }
+
+  .ticker {
+    display: flex;
+    gap: 4rem;
+    white-space: nowrap;
+    animation: ticker 40s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--gold2);
+    flex-shrink: 0;
+  }
+
+  .ticker-item span { color: var(--gray); margin-right: 0.5rem; }
+
+  /* ── SECTION TITLE ─────────────────────────────────────────── */
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.07);
+  }
+
+  /* ── PROGRAM STATUS GRID ───────────────────────────────────── */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .stat-card {
+    background: var(--navy2);
+    padding: 1.6rem 1.4rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.blue::before   { background: var(--sky); }
+  .stat-card.gold::before   { background: var(--gold2); }
+  .stat-card.green::before  { background: var(--green); }
+  .stat-card.amber::before  { background: var(--amber); }
+
+  .stat-label {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 0.6rem;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    color: var(--gray);
+  }
+
+  /* Progress bar */
+  .prog-wrap {
+    margin-top: 1rem;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .prog-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .blue .prog-bar   { background: var(--sky); }
+  .gold .prog-bar   { background: var(--gold2); }
+  .green .prog-bar  { background: var(--green); }
+  .amber .prog-bar  { background: var(--amber); }
+
+  /* ── MAIN TWO-COLUMN ───────────────────────────────────────── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s 0.35s ease both;
+  }
+
+  /* ── NARRATIVE SECTION ─────────────────────────────────────── */
+  .narrative-card {
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .narrative-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .narrative-card .dateline {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .narrative-card p {
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: rgba(245,240,232,0.82);
+    margin-bottom: 0.8rem;
+  }
+
+  .narrative-card p:last-child { margin-bottom: 0; }
+
+  .highlight-quote {
+    border-left: 3px solid var(--gold);
+    padding: 0.8rem 1.2rem;
+    margin: 1.2rem 0;
+    background: rgba(201,146,42,0.07);
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--gold2);
+    line-height: 1.6;
+  }
+
+  /* ── WHAT WE'RE DOING LIST ─────────────────────────────────── */
+  .doing-list { list-style: none; }
+
+  .doing-list li {
+    display: flex;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    align-items: flex-start;
+    font-size: 0.88rem;
+    color: rgba(245,240,232,0.8);
+    line-height: 1.5;
+  }
+
+  .doing-list li:last-child { border-bottom: none; }
+
+  .doing-icon {
+    width: 22px; height: 22px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .doing-icon.done   { background: rgba(42,124,95,0.25); color: #5EC99A; }
+  .doing-icon.active { background: rgba(46,127,193,0.25); color: #7BBFEA; }
+  .doing-icon.next   { background: rgba(201,146,42,0.2); color: var(--gold2); }
+
+  /* ── SIDEBAR ───────────────────────────────────────────────── */
+  .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .sidebar-card {
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 1.4rem;
+  }
+
+  .sidebar-card h3 {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Milestone list */
+  .milestone-list { list-style: none; }
+
+  .milestone-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.82rem;
+  }
+
+  .milestone-list li:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .milestone-name { color: rgba(245,240,232,0.85); line-height: 1.4; }
+
+  .milestone-date {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--gray);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  .milestone-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  .m-done   .milestone-dot { background: var(--green); }
+  .m-active .milestone-dot { background: var(--gold2); box-shadow: 0 0 6px var(--gold2); }
+  .m-next   .milestone-dot { background: rgba(255,255,255,0.2); }
+
+  /* Segment pill grid */
+  .segment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .seg-pill {
+    padding: 0.45rem 0.6rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 2px;
+    font-size: 0.72rem;
+    color: rgba(245,240,232,0.7);
+    line-height: 1.3;
+  }
+
+  .seg-pill strong {
+    display: block;
+    font-weight: 500;
+    color: var(--sky);
+    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    margin-bottom: 1px;
+  }
+
+  /* Blockers */
+  .blocker-item {
+    padding: 0.8rem;
+    background: rgba(176,58,46,0.1);
+    border: 1px solid rgba(176,58,46,0.25);
+    border-left: 3px solid var(--red);
+    margin-bottom: 0.6rem;
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.8);
+    line-height: 1.5;
+  }
+
+  .blocker-item:last-child { margin-bottom: 0; }
+
+  .blocker-tag {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #E07B72;
+    margin-bottom: 0.3rem;
+  }
+
+  /* ── KPI ROW ───────────────────────────────────────────────── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+
+  .kpi-card {
+    background: var(--navy2);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .kpi-name {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .kpi-context { font-size: 0.75rem; color: var(--gray); }
+
+  .kpi-trend {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+  }
+
+  .kpi-trend.up   { color: #5EC99A; }
+  .kpi-trend.down { color: #E07B72; }
+  .kpi-trend.flat { color: var(--gray); }
+
+  /* ── FOOTER ────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 1.5rem 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    animation: fadeIn 0.6s 0.7s ease both;
+  }
+
+  footer a {
+    color: var(--sky);
+    text-decoration: none;
+  }
+
+  /* ── ANIMATIONS ────────────────────────────────────────────── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── TV / LARGE DISPLAY MODE ───────────────────────────────── */
+  @media (min-width: 1600px) {
+    html { font-size: 18px; }
+    .stat-value { font-size: 3.5rem; }
+  }
+
+  /* ── RESPONSIVE ────────────────────────────────────────────── */
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .status-grid { grid-template-columns: repeat(2, 1fr); }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .status-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr; }
+    .segment-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="eyebrow">McGill Hose &amp; Fittings — Internal Communications</div>
+      <h1>Project <em>Pulse</em></h1>
+    </div>
+    <div class="header-right">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        Live Program Status
+      </div>
+      <div class="last-updated" id="lastUpdated">Updated: loading...</div>
+    </div>
+  </header>
+
+</div><!-- /wrapper close for ticker full-bleed -->
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker">
+    <div class="ticker-item"><span>PHASE</span>VoC Baseline — Active</div>
+    <div class="ticker-item"><span>PILOT</span>10 Customers Selected · Outreach Decision Pending</div>
+    <div class="ticker-item"><span>SEGMENTS</span>10 Customer Segments Mapped &amp; Loaded into Monday</div>
+    <div class="ticker-item"><span>SURVEY</span>Questions In Development · Target Launch Mar 31</div>
+    <div class="ticker-item"><span>DASHBOARD</span>Monday Board Live · Yodeck Integration In Progress</div>
+    <div class="ticker-item"><span>NEXT</span>Internal Comms Plan · Survey Deployment · KPI Baseline</div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item"><span>PHASE</span>VoC Baseline — Active</div>
+    <div class="ticker-item"><span>PILOT</span>10 Customers Selected · Outreach Decision Pending</div>
+    <div class="ticker-item"><span>SEGMENTS</span>10 Customer Segments Mapped &amp; Loaded into Monday</div>
+    <div class="ticker-item"><span>SURVEY</span>Questions In Development · Target Launch Mar 31</div>
+    <div class="ticker-item"><span>DASHBOARD</span>Monday Board Live · Yodeck Integration In Progress</div>
+    <div class="ticker-item"><span>NEXT</span>Internal Comms Plan · Survey Deployment · KPI Baseline</div>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <!-- STATS -->
+  <div style="height: 2rem;"></div>
+  <div class="section-label">Program At a Glance</div>
+
+  <div class="status-grid">
+    <div class="stat-card blue">
+      <div class="stat-label">Days to Survey Launch</div>
+      <div class="stat-value" id="daysToLaunch">—</div>
+      <div class="stat-sub">Target: March 31, 2026</div>
+      <div class="prog-wrap"><div class="prog-bar" style="width: 38%"></div></div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Pilot Accounts</div>
+      <div class="stat-value">10</div>
+      <div class="stat-sub">Identified · Outreach pending</div>
+      <div class="prog-wrap"><div class="prog-bar" style="width: 50%"></div></div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Segments Mapped</div>
+      <div class="stat-value">10</div>
+      <div class="stat-sub">All 10 live in Monday board</div>
+      <div class="prog-wrap"><div class="prog-bar" style="width: 100%"></div></div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Open Blockers</div>
+      <div class="stat-value">2</div>
+      <div class="stat-sub">Decisions pending — see below</div>
+      <div class="prog-wrap"><div class="prog-bar" style="width: 20%"></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="section-label">Program Update</div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: NARRATIVE -->
+    <div>
+      <div class="narrative-card">
+        <h2>Where We Are</h2>
+        <div class="dateline" id="narrativeDateline">Week of Feb 20, 2026 &nbsp;·&nbsp; VoC Baseline Phase</div>
+
+        <p>The McGill eCommerce program has completed a significant foundational milestone this week. We've mapped all 10 customer segments from our Voice of the Customer research directly into the Monday.com project board — giving the entire team real-time visibility into who we're building for and what each segment needs from our digital experience.</p>
+
+        <div class="highlight-quote">
+          "We're not guessing at what customers want anymore. We've defined 10 distinct customer types, their specific friction points, and exactly what the site needs to do to serve each one."
+        </div>
+
+        <p>The Communication board now reflects the full VoC structure: Customer Selection, Surveys, Internal Communication, Issue Tracker, and Customer Segments are all live. The Yodeck TV integration is in progress — the Monday dashboard will broadcast to internal displays automatically once the shareable link is configured.</p>
+
+        <p>Two decisions remain open and are blocking forward progress on pilot outreach. These are tracked in the Issue Tracker and need resolution this week.</p>
+      </div>
+
+      <!-- WHAT WE'RE DOING -->
+      <div class="narrative-card">
+        <h2>What We're Doing About It</h2>
+        <div class="dateline">Current Actions &amp; Near-Term Commitments</div>
+
+        <ul class="doing-list">
+          <li>
+            <div class="doing-icon done">✓</div>
+            <div><strong style="color:var(--white); display:block; margin-bottom:2px;">10 customer segments mapped into Monday</strong>Each segment now has a parent record with Intent, Job Role, Primary Need, and Industry — with sub-items for survey question, site improvement task, and KPI tracking.</div>
+          </li>
+          <li>
+            <div class="doing-icon done">✓</div>
+            <div><strong style="color:var(--white); display:block; margin-bottom:2px;">VoC Charter finalized</strong>The program charter defines scope, ownership, cadence, and success metrics. Available on request from the Program Owner.</div>
+          </li>
+          <li>
+            <div class="doing-icon active">→</div>
+            <div><strong style="color:var(--white); display:block; margin-bottom:2px;">Survey questions in development</strong>6–10 decision-oriented questions being drafted, mapped to the 10 customer segments. Target: finalized by Mar 15 for internal review before launch.</div>
+          </li>
+          <li>
+            <div class="doing-icon active">→</div>
+            <div><strong style="color:var(--white); display:block; margin-bottom:2px;">Outreach method decision needed this week</strong>Team must align on email / phone / hybrid approach before pilot customer outreach can begin. This is the primary blocker.</div>
+          </li>
+          <li>
+            <div class="doing-icon next">○</div>
+            <div><strong style="color:var(--white); display:block; margin-bottom:2px;">Monday dashboard + Yodeck TV integration</strong>Master dashboard being built with Battery, Countdown, and KPI widgets. Will broadcast to all internal displays once shareable link is live.</div>
+          </li>
+          <li>
+            <div class="doing-icon next">○</div>
+            <div><strong style="color:var(--white); display:block; margin-bottom:2px;">Pilot survey launch — March 31</strong>Survey goes to 10 confirmed pilot accounts. Results synthesis and prioritized action list to follow within 2 weeks of close.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Milestones -->
+      <div class="sidebar-card">
+        <h3>Key Milestones</h3>
+        <ul class="milestone-list">
+          <li class="m-done">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">VoC Charter finalized</div>
+            <div class="milestone-date">Feb 14</div>
+          </li>
+          <li class="m-done">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">10 segments mapped to Monday</div>
+            <div class="milestone-date">Feb 20</div>
+          </li>
+          <li class="m-active">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">Pilot outreach method decided</div>
+            <div class="milestone-date">Feb 28 ←</div>
+          </li>
+          <li class="m-active">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">Survey questions finalized</div>
+            <div class="milestone-date">Mar 15</div>
+          </li>
+          <li class="m-next">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">Pilot survey launches</div>
+            <div class="milestone-date">Mar 31</div>
+          </li>
+          <li class="m-next">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">Survey closes</div>
+            <div class="milestone-date">Apr 14</div>
+          </li>
+          <li class="m-next">
+            <div class="milestone-dot"></div>
+            <div class="milestone-name">Results readout to leadership</div>
+            <div class="milestone-date">Apr 28</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Blockers -->
+      <div class="sidebar-card">
+        <h3>Open Blockers</h3>
+        <div class="blocker-item">
+          <div class="blocker-tag">Decision Required</div>
+          Pilot outreach method not yet decided (email / phone / hybrid). Blocking: customer confirmation + survey launch.
+        </div>
+        <div class="blocker-item">
+          <div class="blocker-tag">Decision Required</div>
+          Stakeholder involvement model not defined. Who sees raw results vs synthesized summary?
+        </div>
+      </div>
+
+      <!-- Segments -->
+      <div class="sidebar-card">
+        <h3>Customer Segments in Scope</h3>
+        <div class="segment-grid">
+          <div class="seg-pill"><strong>S-01</strong>The Field Tech</div>
+          <div class="seg-pill"><strong>S-02</strong>Spec Validator</div>
+          <div class="seg-pill"><strong>S-03</strong>Procurement Lead</div>
+          <div class="seg-pill"><strong>S-04</strong>Sanitary Specifier</div>
+          <div class="seg-pill"><strong>S-05</strong>Cost Optimizer</div>
+          <div class="seg-pill"><strong>S-06</strong>Repeat Buyer</div>
+          <div class="seg-pill"><strong>S-07</strong>Compliance Officer</div>
+          <div class="seg-pill"><strong>S-08</strong>Marine Ops Lead</div>
+          <div class="seg-pill"><strong>S-09</strong>OEM Engineer</div>
+          <div class="seg-pill"><strong>S-10</strong>Post-Purchase</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="section-label">KPI Baseline — Establishing Now</div>
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-name">Quote Request Conversion</div>
+      <div class="kpi-value">—</div>
+      <div class="kpi-context">Baseline not yet set · GA4 + CRM</div>
+      <div class="kpi-trend flat">⊡ Measuring Q1 2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-name">Spec Sheet Downloads / Mo</div>
+      <div class="kpi-value">—</div>
+      <div class="kpi-context">Baseline not yet set · GA4</div>
+      <div class="kpi-trend flat">⊡ Measuring Q1 2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-name">VoC Friction Index</div>
+      <div class="kpi-value">—</div>
+      <div class="kpi-context">Set after survey closes Apr 14</div>
+      <div class="kpi-trend flat">⊡ Baseline = Apr 2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-name">Product Finder Completion</div>
+      <div class="kpi-value">—</div>
+      <div class="kpi-context">Post site improvement · GA4</div>
+      <div class="kpi-trend flat">⊡ Tracking from launch</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-name">Support Self-Serve Rate</div>
+      <div class="kpi-value">—</div>
+      <div class="kpi-context">Baseline not yet set · Ticket data</div>
+      <div class="kpi-trend flat">⊡ Measuring Q1 2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-name">Contact Form Conversion</div>
+      <div class="kpi-value">—</div>
+      <div class="kpi-context">Baseline not yet set · GA4</div>
+      <div class="kpi-trend flat">⊡ Measuring Q1 2026</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>McGill Hose &amp; Fittings &nbsp;·&nbsp; eCommerce Program &nbsp;·&nbsp; Internal Use Only</div>
+    <div>Questions: contact the Program Owner &nbsp;·&nbsp; <a href="https://mcgillhose-group.monday.com" target="_blank">View Monday Board →</a></div>
+  </footer>
+
+</div><!-- /wrapper -->
+
+<script>
+  // ── LIVE DATE ──────────────────────────────────────────────
+  function updateTime() {
+    const now = new Date();
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('lastUpdated').textContent =
+      'Updated: ' + now.toLocaleDateString('en-US', opts);
+
+    // Narrative dateline
+    const weekOpts = { month: 'short', day: 'numeric', year: 'numeric' };
+    document.getElementById('narrativeDateline').textContent =
+      'Week of ' + now.toLocaleDateString('en-US', weekOpts) + ' · VoC Baseline Phase';
+  }
+  updateTime();
+
+  // ── DAYS TO SURVEY LAUNCH ──────────────────────────────────
+  function daysUntil(dateStr) {
+    const target = new Date(dateStr);
+    const today  = new Date();
+    today.setHours(0,0,0,0);
+    target.setHours(0,0,0,0);
+    return Math.max(0, Math.round((target - today) / 86400000));
+  }
+  document.getElementById('daysToLaunch').textContent = daysUntil('2026-03-31');
+
+  // ── AUTO REFRESH every 10 min (for Yodeck) ─────────────────
+  setTimeout(() => location.reload(), 600000);
+</script>
+
+</body>
+</html>
